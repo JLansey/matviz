@@ -196,7 +196,7 @@ options change.
 
 ### Freer Gallery Japanese Ceramics
 
-[![Pebble bar chart of Freer Gallery Japanese Ceramics](../images/pebble_bar_pottery.png)](https://jonathan.lansey.net/pottery/)
+[![Pebble bar chart of Freer Gallery Japanese Ceramics](../images/pebble_bar_pottery.jpg)](https://jonathan.lansey.net/pottery/)
 
 251 objects from the Smithsonian — each pebble is a clickable thumbnail.
 [View the live chart →](https://jonathan.lansey.net/pottery/)
@@ -208,13 +208,13 @@ options change.
 Urban infrastructure data visualized as a pebble bar chart.
 [View the article →](https://bikeresearch.net/articles/en/what-blocks-bike-lanes/)
 
-### A Palette of Flowers
+### A Palette of Mushrooms
 
-![Pebble bar chart of 7,969 flower photographs grouped by dominant color](../images/pebble_bar_flowers.png)
+![Pebble bar chart of 18,791 mushroom photographs grouped by dominant cap color](../images/pebble_bar_mushrooms.jpg)
 
-7,969 flower cutouts from 8,189 photographs, one bar per dominant foreground
-color.  Each pebble is one photograph, drawn on a watercolor wash in the bar's
-color.
+18,791 mushroom photographs, one bar per dominant cap color, from 49 cyan to
+6,903 brown. Each pebble is one photograph's cutout, drawn on a watercolor wash
+in the bar's color. Built by `examples/mushroom_pebble_chart.py`.
 
 ## Full example
 
