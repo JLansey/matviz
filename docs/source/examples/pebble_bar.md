@@ -44,8 +44,6 @@ pebble_bar_chart(
     title="Vehicle Fleet",
     subtitle="Each square = one vehicle",
     bar_width=150,
-    log_base=1.1,
-    item_offset=16,
     h_squeeze=0.7,
     bar_gap=21,
 )
@@ -59,27 +57,40 @@ The same chart as a static matplotlib figure:
 ```python
 from matviz import pebble_bar_figure
 
-fig = pebble_bar_figure(categories, bar_width=150, log_base=1.1,
-                        item_offset=16, h_squeeze=0.7, bar_gap=21)
+fig = pebble_bar_figure(categories, bar_width=150,
+                        h_squeeze=0.7, bar_gap=21)
 fig.savefig("fleet.png", dpi=144, bbox_inches="tight")
 ```
 
 ## How it works
 
-Each bar is a vertical stack of rows.  Row *r* (counting from 0 at the bottom)
-has `floor(base^r)` columns.  Each cell is `barWidth / base^r` pixels wide and
-tall (square).  The logarithmic stacking means:
+Each bar is a vertical stack of rows of square pictures on a **true log
+axis**: a count sits at
 
-- **Bottom rows**: 1–2 large squares per row (prominent, individually visible)
-- **Top rows**: many tiny squares packed together (conveys volume)
+    axis_height(count) = doubling_height × log2(count / baseline)
 
-The `log_base` parameter controls how fast columns multiply:
+so every doubling of the count adds the same height, at every size — on the
+y-axis, 5 → 10 is as tall as 1,000 → 2,000.  A row holding items `k+1 … k+c`
+is `doubling_height × log2((k + c) / k)` tall, and the number of pictures per
+row, `c`, is chosen so each row's squares fill about `bar_width`.  A bar whose
+top row is full ends exactly at its count; a partly filled top row keeps
+full-size pictures and the bar stands as tall as that row would be if it were
+full.  So:
 
-| `log_base` | Behavior |
-|------------|----------|
-| √2 ≈ 1.414 (default) | Columns double every 2 rows — balanced |
-| 1.1 | Slow growth — tall, narrow pyramids |
-| 2.0 | Fast growth — short, wide pyramids |
+- **Bottom rows**: 3 large pictures per row (prominent, individually visible), then one more picture in each row above
+- **Top rows**: many tiny pictures packed together (conveys volume)
+
+| Parameter | Default | Effect |
+|-----------|---------|--------|
+| `doubling_height` | ln 2 / 2 × `bar_width` (≈ 0.347 W) | Pixels per doubling.  At the default each row holds exactly one more picture than the row below.  Twice as large adds one picture every two rows (taller bars, bigger pictures) |
+| `bottom_row` | 3 | Pictures in the bottom row.  Sets `baseline` so this row exactly fills `bar_width`.  A bar must hold more items than the resulting baseline (about 1.55 for 3); use 1 or 2 for data with single-item categories |
+| `baseline` | 0.5 | Count at the bottom of the bar (a log axis cannot start at 0).  Only used with `bottom_row=None` |
+
+`stacking="geometric"` keeps the original layout (row *r* holds
+`floor(log_base^r)` squares `bar_width / log_base^r` wide, with `item_offset`
+padding).  Its row heights form a geometric series, so bars approach a
+ceiling of `bar_width × log_base / (log_base − 1)` instead of growing
+logarithmically.
 
 ## Item data
 
@@ -138,8 +149,9 @@ categories = [
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `bar_width` | 120 | Pixel width of each bar before squeeze |
-| `log_base` | √2 | Log base controlling density growth |
-| `item_offset` | 0 | Invisible padding items to skip sparse bottom rows |
+| `doubling_height` | ln 2 / 2 × `bar_width` | Pixels added per doubling of the count |
+| `bottom_row` | 3 | Pictures in the bottom row |
+| `stacking` | `"log"` | `"geometric"` for the original, non-logarithmic layout (uses `log_base`, `item_offset`) |
 | `h_squeeze` | 1.0 | Horizontal squeeze factor (0–1) |
 | `bar_gap` | 8 | Pixels between adjacent bars |
 | `outline_radius` | 1 | White outline around image items (0 to disable) |
@@ -161,7 +173,7 @@ categories = [
 from matviz import write_pebble_assets
 
 write_pebble_assets(categories, "site/static/chart/", bar_width=150,
-                    log_base=1.1, item_offset=16, h_squeeze=0.7, bar_gap=21)
+                    h_squeeze=0.7, bar_gap=21)
 ```
 
 ```html
@@ -195,6 +207,14 @@ options change.
 
 Urban infrastructure data visualized as a pebble bar chart.
 [View the article →](https://bikeresearch.net/articles/en/what-blocks-bike-lanes/)
+
+### A Palette of Flowers
+
+![Pebble bar chart of 7,969 flower photographs grouped by dominant color](../images/pebble_bar_flowers.png)
+
+7,969 flower cutouts from 8,189 photographs, one bar per dominant foreground
+color.  Each pebble is one photograph, drawn on a watercolor wash in the bar's
+color.
 
 ## Full example
 

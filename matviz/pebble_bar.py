@@ -43,7 +43,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-from .pebble_layout import bar_height, log_ticks
+from .pebble_layout import axis_height, bar_height, log_ticks
 from .pebble_render import PebbleBar, name_seed, render_bar
 
 
@@ -113,6 +113,10 @@ def render_pebble_chart(
     bar_width: float = 120,
     log_base: float = math.sqrt(2),
     item_offset: int = 0,
+    stacking: str = "log",
+    doubling_height: Optional[float] = None,
+    baseline: float = 0.5,
+    bottom_row: Optional[int] = 3,
     h_squeeze: float = 1.0,
     gutter: float = 0,
     bar_gap: float = 8,
@@ -126,7 +130,7 @@ def render_pebble_chart(
     image_dir: Union[str, Path, None] = None,
     image_loader=None,
     min_tick: int = 3,
-    skip_ticks: Sequence[int] = (1000,),
+    skip_ticks: Sequence[int] = (),
 ) -> PebbleChart:
     """Render every bar of a pebble chart (the shared step of all outputs).
 
@@ -136,7 +140,7 @@ def render_pebble_chart(
         Each dict has ``name``, ``label``, ``color`` (flat fill and default
         watercolor), optional ``watercolor_color`` (falsy for no wash) and
         ``items``. Items are drawn bottom-first in list order.
-    bar_width, log_base, item_offset, h_squeeze, gutter
+    bar_width, stacking, doubling_height, baseline, bottom_row, log_base, item_offset, h_squeeze, gutter
         Layout; see :func:`matviz.pebble_layout.bar_rows`.
     bar_gap : float
         CSS px between bars.
@@ -168,7 +172,9 @@ def render_pebble_chart(
     if sort_desc:
         cats.sort(key=lambda c: len(c.get("items", [])), reverse=True)
     layout = dict(bar_width=bar_width, log_base=log_base,
-                  item_offset=item_offset, gutter=gutter)
+                  item_offset=item_offset, gutter=gutter, stacking=stacking,
+                  doubling_height=doubling_height, baseline=baseline,
+                  bottom_row=bottom_row)
     bars = []
     for cat in cats:
         name = cat.get("name", "")
@@ -183,7 +189,7 @@ def render_pebble_chart(
             image_dir=image_dir, image_loader=image_loader, **layout))
     counts = [len(c.get("items", [])) for c in cats]
     max_count = max(counts, default=0)
-    ticks = [(t, bar_height(t, **layout)) for t in log_ticks(max_count, min_tick)
+    ticks = [(t, axis_height(t, **layout)) for t in log_ticks(max_count, min_tick)
              if t not in skip_ticks]
     return PebbleChart(cats, bars, bar_height(max_count, **layout), ticks,
                        bar_gap, show_count)
@@ -319,7 +325,8 @@ def pebble_bar_chart(
         Open the file in the default browser after writing.
     **opts
         Chart options for :func:`render_pebble_chart`: ``bar_width``
-        (default 120), ``log_base`` (√2), ``item_offset`` (0), ``h_squeeze``
+        (default 120), ``doubling_height`` (ln 2 / 2 × bar_width), ``bottom_row``
+        (3), ``baseline`` (used when ``bottom_row=None``), ``stacking`` ("log"), ``h_squeeze``
         (1.0), ``bar_gap`` (8), ``sort_desc``, ``show_count``,
         ``outline_radius`` (1), ``scale`` (2), ``supersample`` (4),
         ``seed`` (0), ``image_dir``, ...
@@ -338,8 +345,8 @@ def pebble_bar_chart(
     ...      "items": [{"id": str(i)} for i in range(30)]},
     ... ]
     >>> html = pebble_bar_chart(categories, "fleet.html",
-    ...                         title="Vehicle Fleet", log_base=1.1,
-    ...                         item_offset=16, h_squeeze=0.7)
+    ...                         title="Vehicle Fleet", bar_width=150,
+    ...                         h_squeeze=0.7)
     """
     if not embed_images and output is None:
         raise ValueError("embed_images=False needs an output path to write images next to")

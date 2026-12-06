@@ -235,6 +235,7 @@ def _to_image(arr):
 
 def render_bar(items: Sequence[Dict[str, Any]], *, bar_width=120,
                log_base=math.sqrt(2), item_offset=0, gutter=0, h_squeeze=1.0,
+               stacking="log", doubling_height=None, baseline=0.5, bottom_row=3,
                color="#888888", watercolor_color=None, background="#faf8f2",
                image_loader: Optional[Callable[[Dict[str, Any]], Image.Image]] = None,
                image_dir=None, outline_radius=1.0, corner_radius=None, scale=2,
@@ -248,7 +249,7 @@ def render_bar(items: Sequence[Dict[str, Any]], *, bar_width=120,
         path, resolved against ``image_dir``) or ``image`` (a PIL image) are
         drawn as pictures. Without a picture, an item is a solid ``color``
         square when there is no watercolor and is left to the wash otherwise.
-    bar_width, log_base, item_offset, gutter, h_squeeze
+    bar_width, stacking, doubling_height, baseline, bottom_row, log_base, item_offset, gutter, h_squeeze
         Layout, as in :func:`matviz.pebble_layout.bar_rows`.
     color : str
         Fill for items without a picture (flat mode only).
@@ -279,7 +280,9 @@ def render_bar(items: Sequence[Dict[str, Any]], *, bar_width=120,
     """
     n = len(items)
     layout = dict(bar_width=bar_width, log_base=log_base,
-                  item_offset=item_offset, gutter=gutter)
+                  item_offset=item_offset, gutter=gutter, stacking=stacking,
+                  doubling_height=doubling_height, baseline=baseline,
+                  bottom_row=bottom_row)
     rows = bar_rows(n, h_squeeze=h_squeeze, **layout)
     height = bar_height(n, **layout)
     width = bar_width * h_squeeze

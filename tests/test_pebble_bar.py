@@ -47,12 +47,12 @@ def test_writes_file(tmp_path):
 
 def test_data_block_one_image_and_rows_per_category():
     cats = _sample_categories()
-    data = _manifest(pebble_bar_chart(cats, log_base=1.1, item_offset=16, h_squeeze=0.7))
+    data = _manifest(pebble_bar_chart(cats, stacking="geometric", log_base=1.1, item_offset=16, h_squeeze=0.7))
     assert [c["label"] for c in data["categories"]] == ["Alpha", "Beta", "Gamma"]
     for cat, src in zip(data["categories"], cats):
         assert cat["image"].startswith("data:image/webp;base64,")
         assert cat["count"] == len(src["items"])
-        rows = bar_rows(cat["count"], bar_width=120, log_base=1.1, item_offset=16, h_squeeze=0.7)
+        rows = bar_rows(cat["count"], bar_width=120, stacking="geometric", log_base=1.1, item_offset=16, h_squeeze=0.7)
         assert len(cat["rows"]) == len(rows)
         # top-down for the browser's binary search
         assert [r[0] for r in cat["rows"]] == sorted(r[0] for r in cat["rows"])
@@ -110,14 +110,14 @@ def test_write_assets(tmp_path):
 
 def test_ticks_follow_bar_heights():
     chart = render_pebble_chart([{"name": "x", "items": [{}] * 600}],
-                                log_base=1.1, item_offset=16)
+                                stacking="geometric", log_base=1.1, item_offset=16)
     assert [v for v, _ in chart.ticks] == [5, 10, 20, 50, 100, 200, 500]
     heights = [h for _, h in chart.ticks]
     assert heights == sorted(heights) and heights[-1] < chart.max_height
 
 
 def test_figure():
-    fig = pebble_bar_figure(_sample_categories(), log_base=1.1, item_offset=16, h_squeeze=0.7)
+    fig = pebble_bar_figure(_sample_categories(), stacking="geometric", log_base=1.1, item_offset=16, h_squeeze=0.7)
     ax = fig.axes[0]
     assert len(ax.images) == 3
     assert [t.get_text() for t in ax.get_xticklabels()] == ["Alpha\n20", "Beta\n10", "Gamma\n5"]

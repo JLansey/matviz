@@ -9,7 +9,7 @@ from PIL import Image
 from matviz.pebble_layout import item_rects
 from matviz.pebble_render import render_bar, turbulence
 
-LAYOUT = dict(bar_width=150, log_base=1.1, item_offset=16, h_squeeze=0.7)
+LAYOUT = dict(bar_width=150, stacking="geometric", log_base=1.1, item_offset=16, h_squeeze=0.7)
 
 
 def _items(n):
@@ -75,7 +75,7 @@ def test_flat_mode_fills_items_with_color():
 
 def test_missing_image_names_item(tmp_path):
     with pytest.raises(FileNotFoundError, match="'abc'"):
-        render_bar([{"id": "abc", "src": "nope.png"}], image_dir=tmp_path)
+        render_bar([{"id": "abc", "src": "nope.png"}], image_dir=tmp_path, bottom_row=1)
 
 
 def test_turbulence_range_and_determinism():

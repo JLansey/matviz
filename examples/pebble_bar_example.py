@@ -3,7 +3,7 @@ Pebble Bar Chart — example
 ===========================
 
 Generates a pebble bar chart showing fictional fleet vehicle categories.
-Each bar stacks items with logarithmic density: large visible squares at
+Each bar's height is logarithmic in its count: large visible squares at
 the bottom, tiny ones at the top. Every bar gets a hand-painted watercolor
 wash by default.
 
@@ -85,8 +85,6 @@ for cat in categories:
 # CSS pixel (2 = sharp on high-density screens).
 options = dict(
     bar_width=150,
-    log_base=1.1,
-    item_offset=16,
     h_squeeze=0.7,
     bar_gap=21,
     seed=0,
