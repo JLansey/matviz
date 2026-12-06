@@ -203,7 +203,7 @@ options change.
 
 ### What Blocks Bike Lanes?
 
-[![Pebble bar chart of bike lane obstructions](../images/pebble_bar_bike_lanes.png)](https://bikeresearch.net/articles/en/what-blocks-bike-lanes/)
+[![Pebble bar chart of bike lane obstructions](../images/pebble_bar_bike_lanes.jpg)](https://bikeresearch.net/articles/en/what-blocks-bike-lanes/)
 
 Urban infrastructure data visualized as a pebble bar chart.
 [View the article →](https://bikeresearch.net/articles/en/what-blocks-bike-lanes/)
